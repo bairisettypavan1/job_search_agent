@@ -1,0 +1,23 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+env/
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+crash.log
+
+# Sensitive files (uncomment if needed)
+# config.yaml
+
+# Output files (optional - you may want to track these)
+# jobs_found.csv

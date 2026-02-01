@@ -1,0 +1,9 @@
+python-jobspy
+google-generativeai
+pyyaml
+schedule
+secure-smtplib
+python-dotenv
+markdown
+pandas
+

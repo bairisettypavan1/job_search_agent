@@ -1,0 +1,72 @@
+name: "Bairisetty Pavan"
+
+# Resume summary / full profile text for semantic matching
+resume_summary: |
+  Graduate Engineer specializing in Computer Science with a focus on Artificial Intelligence and Data Science.
+  Strong foundation in software engineering, machine learning, and full-stack web development.
+  Hands-on experience building ML models for text classification, developing web applications,
+  performing web scraping, and implementing system simulations.
+  Proficient in Python, Java, C/C++, JavaScript, React, SQL, and core Data Structures & Algorithms.
+  Solved 800+ competitive programming problems and completed multiple academic and practical projects.
+  Seeking entry-level or graduate roles where problem-solving, coding, and AI/ML skills can be applied
+  to build scalable and impactful software solutions.
+
+# Key criteria for the AI to score jobs against
+skills:
+  - Python
+  - Machine Learning
+  - Artificial Intelligence
+  - Data Science
+  - Data Structures & Algorithms
+  - Competitive Programming
+  - Java
+  - C
+  - C++
+  - JavaScript
+  - React
+  - HTML
+  - CSS
+  - SQL
+  - DBMS
+  - Web Development
+  - Full Stack Development
+  - Web Scraping
+  - Cloud Computing
+  - AWS Basics
+
+# Preferred job roles (broad to maximize matches)
+preferred_roles:
+  - Graduate Software Engineer
+  - Software Engineer (Entry-Level)
+  - Associate Software Developer
+  - Junior AI Engineer
+  - Junior Machine Learning Engineer
+  - Data Analyst (Entry-Level)
+  - Full Stack Developer (Fresher)
+
+# Experience level constraints
+experience:
+  level: "fresher"
+  years_max: 1
+
+# Job preferences
+preferences:
+  work_type:
+    - Remote
+    - Hybrid
+    - On-site
+  employment_type:
+    - Full-time
+    - Internship
+    - Trainee
+  locations:
+    - India
+    - Remote (Global)
+
+# Deal breakers (hard filters)
+deal_breakers:
+  - "Requires more than 2 years of experience"
+  - "Senior-only roles"
+  - "Requires active security clearance"
+  - "Unpaid internship"
+  - "Contract-only roles without conversion"

@@ -1,0 +1,67 @@
+# Job Search Configuration
+
+# Search Settings
+search_terms:
+  - "Graduate Software Engineer"
+  - "Software Engineer"
+  - "Software Engineer - Entry Level"
+  - "Associate Software Developer"
+  - "Python Developer"
+  - "Junior Python Developer"
+  - "AI Engineer"
+  - "Junior AI Engineer"
+  - "Machine Learning Engineer - Junior"
+  - "Data Analyst - Entry Level"
+  - "Full Stack Developer - Fresher"
+  - "Software Engineer Trainee"
+
+locations:
+  - "Remote"
+  - "Hyderabad, India"
+  - "Bangalore, India"
+  - "Pune, India"
+  - "Chennai, India"
+
+# Email Settings (use an App Password for Gmail)
+email:
+  smtp_server: "smtp.gmail.com"
+  smtp_port: 587
+  sender_email: "YOUR_GMAIL_ACCOUNT"
+  sender_password: "YOUR_APP_PASSWORD"
+  recipient_email: "YOUR_APP_PASSWORD"
+
+# API Keys
+# Get a free key from: https://aistudio.google.com/app/apikey
+gemini_api_key: "YOUR_GEMINI_API_KEY"
+
+# Scraping Settings
+scraping:
+  sites:
+    - linkedin
+    - indeed
+    - naukri
+    # - glassdoor  # Disabled by default due to anti-scraping blocks (403 errors)
+  delay_between_searches: 2  # Seconds between each search to avoid rate limiting
+  results_per_search: 10
+
+# Job Filters (recommended defaults)
+filters:
+  experience_level:
+    - "Fresher"
+    - "Entry Level"
+    - "Graduate"
+    - "0-1 years"
+
+  employment_type:
+    - "Full-time"
+    - "Internship"
+    - "Trainee"
+
+  exclude_keywords:
+    - "Senior"
+    - "Lead"
+    - "Manager"
+    - "5+ years"
+    - "7+ years"
+    - "Principal"
+    - "Architect"
