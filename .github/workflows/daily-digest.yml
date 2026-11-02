@@ -1,0 +1,69 @@
+name: Daily job digest
+
+on:
+  schedule:
+    # 03:15 UTC = 08:45 IST. The run takes ~10-15 min, so the email lands around 9:00 AM IST.
+    # (GitHub may start scheduled runs a few minutes late at busy times.)
+    - cron: "15 3 * * *"
+  workflow_dispatch:        # "Run workflow" button for manual/test runs
+    inputs:
+      dry_run:
+        description: "Dry run (no email)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python -m pytest -q
+
+      # Remembers which jobs were already emailed, so every digest has only NEW postings
+      - name: Restore seen-jobs memory
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: seen-jobs-${{ github.run_id }}
+          restore-keys: seen-jobs-
+
+      - name: Run agent
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
+        run: python -m agent.main ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Save seen-jobs memory
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: seen-jobs-${{ github.run_id }}
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jobs-${{ github.run_id }}
+          path: output/
+          retention-days: 14

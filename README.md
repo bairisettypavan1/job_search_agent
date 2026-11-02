@@ -1,230 +1,88 @@
-# 🔍 AI-Powered Job Search Agent
+# AI Job Search Agent
 
-An intelligent, automated job search agent that scrapes job postings from multiple platforms, uses **Google Gemini AI** to analyze and match jobs to your profile, and sends beautifully formatted email alerts with personalized match scores.
+A daily agent that finds **new** job postings matching my resume (GenAI / Python / .NET, 0-2 yrs),
+ranks them with a keyword pre-filter plus a Gemini assessment, and emails me a ready-to-apply digest
+every morning at ~9:00 AM IST. It runs on GitHub Actions, so nothing has to be started by hand.
 
-![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python)
-![AI](https://img.shields.io/badge/AI-Gemini%201.5-orange?logo=google)
-![Status](https://img.shields.io/badge/Status-Active-success)
+Each job in the email has:
+- a fit score (0-100) and a one-line reason
+- my matching skills and the gaps the job asks for
+- a **tailored, ready-to-paste pitch** for the application / recruiter message, built from my real projects
+- a direct **Apply** link (the company careers page when available)
 
----
-
-## ✨ Features
-
-| Feature | Description |
-|---------|-------------|
-| 🌐 **Multi-Platform Scraping** | Aggregates jobs from LinkedIn, Indeed, and Naukri simultaneously |
-| 🤖 **AI-Powered Matching** | Uses Google Gemini 1.5 Flash to analyze job descriptions and compute personalized match scores |
-| 📊 **Smart Filtering** | Automatically filters out senior roles and jobs requiring 3+ years experience |
-| 📧 **Beautiful Email Alerts** | Sends professionally designed HTML emails with color-coded match scores |
-| ⚙️ **Fully Configurable** | YAML-based configuration for search terms, locations, and preferences |
-| 🎯 **Profile-Based Scoring** | Matches jobs against your skills, preferred roles, and deal-breakers |
-
----
-
-## 🏗️ Architecture
+## How it works
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                        Job Search Agent                              │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                      │
-│  ┌──────────────┐    ┌──────────────┐    ┌──────────────────────┐   │
-│  │  profile.yaml │    │  config.yaml  │    │   requirements.txt   │   │
-│  │  (User Skills)│    │  (Settings)   │    │   (Dependencies)     │   │
-│  └──────┬───────┘    └──────┬───────┘    └──────────────────────┘   │
-│         │                   │                                        │
-│         ▼                   ▼                                        │
-│  ┌──────────────────────────────────────┐                           │
-│  │            searcher.py                │                           │
-│  │    (Orchestrator & Job Scraper)       │                           │
-│  │  • Loads config & profile             │                           │
-│  │  • Scrapes LinkedIn, Indeed, Naukri   │                           │
-│  │  • Deduplicates results               │                           │
-│  └──────────────┬───────────────────────┘                           │
-│                 │                                                    │
-│                 ▼                                                    │
-│  ┌──────────────────────────────────────┐                           │
-│  │           ai_matcher.py               │                           │
-│  │      (Gemini AI Analysis Engine)      │                           │
-│  │  • Normalizes job data                │                           │
-│  │  • Extracts skills & requirements     │                           │
-│  │  • Computes match scores (0-100)      │                           │
-│  │  • Filters deal-breaker jobs          │                           │
-│  └──────────────┬───────────────────────┘                           │
-│                 │                                                    │
-│                 ▼                                                    │
-│  ┌──────────────────────────────────────┐                           │
-│  │         email_notifier.py             │                           │
-│  │      (Email Alert System)             │                           │
-│  │  • Generates HTML email template      │                           │
-│  │  • Color-coded match score badges     │                           │
-│  │  • Sends via SMTP (Gmail)             │                           │
-│  └──────────────────────────────────────┘                           │
-│                                                                      │
-│  Output: jobs_found.csv + Email Alert                               │
-└─────────────────────────────────────────────────────────────────────┘
+ GitHub Actions cron (08:45 IST)
+        │
+        ▼
+ scrape.py     LinkedIn + Indeed via JobSpy · 10 role queries × {Hyderabad, Remote-India} · last 36h
+        │
+        ▼
+ filters.py    dedupe across sites → drop senior/lead/manager titles → keep Hyderabad / Remote-India only
+               → drop jobs whose minimum experience > 2 yrs (regex over description / structured field)
+        │
+        ▼
+ storage.py    drop jobs already emailed on an earlier day (seen-jobs memory, kept in the Actions cache)
+        │
+        ▼
+ scoring.py    weighted skill-keyword score from profile.yaml (core ×3, strong ×2, familiar ×1) + title bonus
+        │      top 30 only ──►  llm.py   Gemini, structured JSON output (Pydantic schema):
+        │                                 fit_score, verdict, reason, missing_skills, years_required, pitch
+        ▼
+ final score = 0.7·AI + 0.3·keywords + location priority (Hyderabad +8)  → drop "skip" verdicts
+        │
+        ▼
+ notify.py     mobile-friendly HTML email (top 20) + CSV attachment via Gmail SMTP
 ```
 
----
+Design choices:
+- **Hard filters run before the AI.** They're free and deterministic, and they still work if the AI is down;
+  in that case the email says so and ranks by keywords only, instead of quietly scoring every job 0.
+- **The AI only sees the top ~30 candidates per day**, which keeps the run inside Gemini's free tier.
+- **No automated applying.** Bot-submitting on LinkedIn/Indeed/Naukri breaks their terms and gets accounts
+  banned. The agent does the searching, screening and writing; I click Apply.
 
-## 🛠️ Tech Stack
+## Setup
 
-| Category | Technologies |
-|----------|-------------|
-| **Language** | Python 3.12 |
-| **AI/ML** | Google Gemini 1.5 Flash API |
-| **Web Scraping** | JobSpy (multi-platform job aggregator) |
-| **Data Processing** | Pandas |
-| **Email** | SMTP, SSL/TLS, HTML Templates |
-| **Configuration** | YAML |
+1. **Secrets** in the repo → Settings → Secrets and variables → Actions:
+   `GEMINI_API_KEY`, `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` (a Gmail *App Password*), `RECIPIENT_EMAIL`.
+2. Edit `profile.yaml` (resume text + weighted skills) and `config.yaml` (roles, locations, thresholds).
+3. Actions tab → *Daily job digest* → **Run workflow** to test it. After that it runs every morning.
 
----
-
-## 📁 Project Structure
-
-```
-job_search_agent/
-├── searcher.py          # Main orchestrator & job scraper
-├── ai_matcher.py        # Gemini AI integration for job analysis
-├── email_notifier.py    # HTML email alert generator
-├── profile.yaml         # User profile (skills, preferences)
-├── config.yaml          # Search settings & API keys
-├── requirements.txt     # Python dependencies
-├── jobs_found.csv       # Output: all matched jobs
-└── run_agent.bat        # Windows batch runner
-```
-
----
-
-## 🚀 How It Works
-
-### 1️⃣ Job Scraping
-The agent searches multiple job platforms in parallel:
-- **LinkedIn** - Professional network jobs
-- **Indeed** - General job board
-- **Naukri** - India-focused job portal
-
-### 2️⃣ AI Analysis (Gemini 1.5 Flash)
-Each job is processed through Gemini AI to:
-- **Extract** required skills from job descriptions
-- **Normalize** inconsistent data formats
-- **Compute** a match score (0-100) based on skill overlap
-- **Filter** jobs with deal-breakers (3+ years exp, senior roles)
-
-### 3️⃣ Email Notification
-Results are compiled into a professional HTML email featuring:
-- Color-coded match scores (🟢 70+, 🟡 40-69, 🔴 <40)
-- Direct "Apply" buttons for each job
-- Job details: title, company, location, skills, description
-
----
-
-## 📊 Sample Output
-
-| Match | Job Title | Company | Location | Skills |
-|-------|-----------|---------|----------|--------|
-| 🟢 85 | Python Developer | TechCorp | Hyderabad | Python, Django, SQL |
-| 🟢 72 | ML Engineer | AI Labs | Remote | Python, ML, TensorFlow |
-| 🟡 55 | Full Stack Dev | StartupX | Bangalore | React, Node, MongoDB |
-
----
-
-## ⚙️ Configuration
-
-### profile.yaml - Your Skills & Preferences
-```yaml
-name: "Your Name"
-skills:
-  - Python
-  - Machine Learning
-  - Data Science
-  - JavaScript
-  - React
-
-preferred_roles:
-  - Software Engineer (Entry-Level)
-  - Junior AI Engineer
-  - Data Analyst
-
-deal_breakers:
-  - "Requires more than 2 years of experience"
-  - "Senior-only roles"
-```
-
-### config.yaml - Search Settings
-```yaml
-search_terms:
-  - "Python Developer"
-  - "Software Engineer"
-  - "AI Engineer"
-
-locations:
-  - "Remote"
-  - "Hyderabad, India"
-  - "Bangalore, India"
-
-scraping:
-  sites: [linkedin, indeed, naukri]
-  results_per_search: 10
-```
-
----
-
-## 🔧 Installation
-
+Local run:
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/job-search-agent.git
-cd job-search-agent
-
-# Install dependencies
+python -m venv env && env\Scripts\activate
 pip install -r requirements.txt
-
-# Configure your profile
-# Edit profile.yaml with your skills
-# Edit config.yaml with your Gemini API key and email settings
-
-# Run the agent
-python searcher.py
+copy .env.example .env        # fill in the keys
+python -m agent.main --dry-run            # writes output/digest_<date>.html, no email
+python -m agent.main --dry-run --no-llm --max-searches 2   # quick smoke test
+python -m pytest -q
 ```
 
----
+## Project layout
 
-## 📈 Performance Metrics
+```
+agent/
+  main.py      pipeline + CLI flags
+  scrape.py    JobSpy scraping (per-site isolation: one blocked site never stops the run)
+  filters.py   dedupe, seniority/location/experience filters
+  scoring.py   weighted keyword scorer, final blend
+  llm.py       Gemini structured assessment with retries + model fallback
+  storage.py   seen-jobs memory (only new postings get emailed)
+  notify.py    HTML digest, CSV, Gmail SMTP
+config.yaml    search + thresholds (no secrets)
+profile.yaml   resume + weighted skills
+tests/         pytest suite (filters, experience parsing, skill matching, scoring)
+.github/workflows/daily-digest.yml
+```
 
-- **Jobs Scraped:** 1800+ per run
-- **Platforms Covered:** 3 (LinkedIn, Indeed, Naukri)
-- **AI Processing:** ~5 jobs/batch with Gemini 1.5 Flash
-- **Email Delivery:** Instant via Gmail SMTP
+## Known limitations
 
----
+- Naukri now requires a reCAPTCHA for API access, so it is not scraped.
+- LinkedIn sometimes rate-limits cloud IPs; failed searches are logged and the run continues with the other site.
+- Experience parsing is regex-based; the AI's `years_required` fills in when the regex finds nothing.
 
-## 🎯 Key Technical Highlights
+## Author
 
-1. **Asynchronous Multi-Source Scraping** - Efficiently aggregates jobs from 3 platforms with rate limiting to avoid blocks
-
-2. **LLM-Powered Job Normalization** - Uses Gemini AI to standardize inconsistent job data and extract structured information
-
-3. **Intelligent Skill Matching** - Computes similarity scores between candidate skills and job requirements
-
-4. **Deal-Breaker Detection** - AI automatically filters out unsuitable jobs (senior roles, high experience requirements)
-
-5. **Responsive HTML Email Templates** - Professional, mobile-friendly email design with direct apply links
-
----
-
-## 📝 License
-
-MIT License - Feel free to use and modify!
-
----
-
-## 👨‍💻 Author
-
-**Bairisetty Pavan**
-- Focus: AI/ML, Full-Stack Development, Data Science
-- Skills: Python, Machine Learning, React, Cloud Computing
-
----
-
-*Built with ❤️ and AI*
+**Bairisetty Pavan** · [GitHub](https://github.com/bairisettypavan1)

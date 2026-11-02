@@ -1,9 +1,7 @@
-python-jobspy
-google-generativeai
-pyyaml
-schedule
-secure-smtplib
-python-dotenv
-markdown
-pandas
-
+python-jobspy>=1.1.82
+google-genai>=1.0
+pydantic>=2.6
+pandas>=2.2
+PyYAML>=6.0
+python-dotenv>=1.0
+pytest>=8.0

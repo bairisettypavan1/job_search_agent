@@ -1,67 +1,69 @@
-# Job Search Configuration
+# Job Search Agent - settings (NO secrets here; secrets live in .env / GitHub Secrets)
 
-# Search Settings
-search_terms:
-  - "Graduate Software Engineer"
-  - "Software Engineer"
-  - "Software Engineer - Entry Level"
-  - "Associate Software Developer"
-  - "Python Developer"
-  - "Junior Python Developer"
-  - "AI Engineer"
-  - "Junior AI Engineer"
-  - "Machine Learning Engineer - Junior"
-  - "Data Analyst - Entry Level"
-  - "Full Stack Developer - Fresher"
-  - "Software Engineer Trainee"
+search:
+  # Role titles that fit the current stack: Python GenAI + full-stack .NET, ~0-2 yrs
+  terms:
+    - "Generative AI Engineer"
+    - "AI Engineer"
+    - "LLM Engineer"
+    - "Python Developer"
+    - "Python FastAPI Developer"
+    - "Associate Software Engineer"
+    - ".NET Developer"
+    - "ASP.NET Core Developer"
+    - "Full Stack .NET Developer"
+    - "Machine Learning Engineer"
 
-locations:
-  - "Remote"
-  - "Hyderabad, India"
-  - "Bangalore, India"
-  - "Pune, India"
-  - "Chennai, India"
+  # Ordered by priority. priority_boost is added to the final score.
+  locations:
+    - name: "Hyderabad"
+      query: "Hyderabad, Telangana, India"
+      remote: false
+      priority_boost: 8
+    - name: "Remote (India)"
+      query: "India"
+      remote: true
+      priority_boost: 0
 
-# Email Settings (use an App Password for Gmail)
-email:
-  smtp_server: "smtp.gmail.com"
-  smtp_port: 587
-  sender_email: "YOUR_GMAIL_ACCOUNT"
-  sender_password: "YOUR_APP_PASSWORD"
-  recipient_email: "YOUR_APP_PASSWORD"
+  # Naukri was removed: since 2026 its API demands a reCAPTCHA for scrapers (406 "recaptcha required").
+  sites: [linkedin, indeed]
+  results_per_search: 15
+  hours_old: 36            # a bit over 24h to absorb schedule drift; repeats are de-duplicated
+  delay_seconds: 3
 
-# API Keys
-# Get a free key from: https://aistudio.google.com/app/apikey
-gemini_api_key: "YOUR_GEMINI_API_KEY"
-
-# Scraping Settings
-scraping:
-  sites:
-    - linkedin
-    - indeed
-    - naukri
-    # - glassdoor  # Disabled by default due to anti-scraping blocks (403 errors)
-  delay_between_searches: 2  # Seconds between each search to avoid rate limiting
-  results_per_search: 10
-
-# Job Filters (recommended defaults)
 filters:
-  experience_level:
-    - "Fresher"
-    - "Entry Level"
-    - "Graduate"
-    - "0-1 years"
+  max_years_experience: 2  # drop jobs whose minimum requirement is above this
+  exclude_title_keywords:
+    - senior
+    - sr
+    - lead
+    - manager
+    - principal
+    - architect
+    - staff
+    - head
+    - director
+    - vp
+    - intern
+    - internship
+    - trainer
+    - faculty
+    - sales
+  hyderabad_keywords: [hyderabad, secunderabad, telangana, gachibowli, hitech city, madhapur]
+  remote_keywords: [remote, work from home, wfh, anywhere]
+  india_keywords: [india, bengaluru, bangalore, mumbai, pune, chennai, delhi, noida, gurugram, gurgaon, kolkata, ahmedabad, kochi, hyderabad]
 
-  employment_type:
-    - "Full-time"
-    - "Internship"
-    - "Trainee"
+scoring:
+  min_rule_score: 25       # cheap keyword pre-score needed before the AI looks at a job
+  llm_top_n: 30            # how many top candidates the AI assesses per day
+  min_final_score: 50      # minimum to make it into the email
+  digest_max_jobs: 20
 
-  exclude_keywords:
-    - "Senior"
-    - "Lead"
-    - "Manager"
-    - "5+ years"
-    - "7+ years"
-    - "Principal"
-    - "Architect"
+llm:
+  models: ["gemini-3.8-flash", "gemini-flash-latest"]   # tried in order (GEMINI_MODEL env overrides)
+  batch_size: 5
+  pause_seconds: 7         # stays under free-tier rate limits
+
+storage:
+  seen_file: "data/seen_jobs.json"
+  forget_after_days: 60

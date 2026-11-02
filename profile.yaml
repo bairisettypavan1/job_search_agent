@@ -1,72 +1,89 @@
+# Candidate profile - generated from Bairisetty_Pavan_Resume_N.docx (Oct 2026).
+# Update this when the resume changes. No phone/email here: this file is public on GitHub.
+
 name: "Bairisetty Pavan"
+current_role: "Full Stack .NET Developer, Capgemini (Mar 2026 - present)"
+experience_years: 0.7
+base_location: "Navi Mumbai (open to Hyderabad / Remote)"
 
-# Resume summary / full profile text for semantic matching
-resume_summary: |
-  Graduate Engineer specializing in Computer Science with a focus on Artificial Intelligence and Data Science.
-  Strong foundation in software engineering, machine learning, and full-stack web development.
-  Hands-on experience building ML models for text classification, developing web applications,
-  performing web scraping, and implementing system simulations.
-  Proficient in Python, Java, C/C++, JavaScript, React, SQL, and core Data Structures & Algorithms.
-  Solved 800+ competitive programming problems and completed multiple academic and practical projects.
-  Seeking entry-level or graduate roles where problem-solving, coding, and AI/ML skills can be applied
-  to build scalable and impactful software solutions.
+# Fed to the AI so it can judge fit and write tailored pitches. Keep it factual.
+resume: |
+  B.Tech in Artificial Intelligence & Data Science (CMR Institute of Technology, Hyderabad, 2025).
+  Full Stack .NET Developer at Capgemini since Mar 2026 (C#, ASP.NET Core, Entity Framework Core, Angular),
+  plus Capgemini's AI Native certification track (L0-L3, agentic AI system design).
+  - Built a RAG chatbot for a banking use case: OpenAI embeddings, GPT-4o-mini, ChromaDB, LangChain,
+    FastAPI backend, Streamlit UI, LangSmith tracing.
+  - Built an Email Drafting & Task Extraction Agent: FastAPI, SQLAlchemy, Pydantic v2, pipeline-status
+    visualizer, two-step human-approval workflow for AI actions.
+  - Designed CropDeal: microservices app with ASP.NET Core 8, Ocelot API Gateway, JWT auth, SQL Server,
+    Angular 17; wrote LLD docs and ER diagrams.
+  - Built an AI job search agent (Python, Gemini, JobSpy, scheduled email digests).
+  - SMS spam classifier (Scikit-learn, TF-IDF).
+  - Unit testing with NUnit; Git, Docker, Postman, Swagger, Agile.
+  Certifications in progress: GitHub Certified Agentic AI Developer (GH-600).
+  Looking for: AI/GenAI engineer, Python backend, or .NET full-stack roles at 0-2 years experience.
 
-# Key criteria for the AI to score jobs against
+# Skill keyword matching. "Name|alias|alias" - any alias found in the job counts once.
+skill_weights: {core: 3, strong: 2, familiar: 1}
 skills:
-  - Python
-  - Machine Learning
-  - Artificial Intelligence
-  - Data Science
-  - Data Structures & Algorithms
-  - Competitive Programming
-  - Java
-  - C
-  - C++
-  - JavaScript
-  - React
-  - HTML
-  - CSS
-  - SQL
-  - DBMS
-  - Web Development
-  - Full Stack Development
-  - Web Scraping
-  - Cloud Computing
-  - AWS Basics
+  core:
+    - "Python"
+    - "Generative AI|GenAI|Gen AI"
+    - "LLM|LLMs|large language model|large language models"
+    - "RAG|retrieval-augmented generation|retrieval augmented generation"
+    - "LangChain"
+    - "AI Agents|AI agent|agentic|multi-agent"
+    - "FastAPI"
+    - "C#|c sharp"
+    - "ASP.NET Core|asp.net|.net core"
+    - ".NET|dotnet|.net 8|.net framework"
+  strong:
+    - "LangSmith|LangGraph"
+    - "OpenAI|GPT-4|GPT-4o|ChatGPT"
+    - "Gemini"
+    - "Prompt Engineering"
+    - "ChromaDB|vector database|vector db|vector store|pinecone|faiss|pgvector"
+    - "Embeddings|embedding"
+    - "Pydantic"
+    - "SQLAlchemy"
+    - "REST API|REST APIs|RESTful|Web API"
+    - "Entity Framework|EF Core"
+    - "SQL Server|MSSQL|T-SQL"
+    - "Angular"
+    - "Microservices|microservice"
+    - "JWT"
+    - "NLP|natural language processing"
+  familiar:
+    - "SQL"
+    - "Java"
+    - "JavaScript|TypeScript"
+    - "Docker"
+    - "Git|GitHub"
+    - "Streamlit"
+    - "Scikit-learn|sklearn"
+    - "Machine Learning"
+    - "HTML|CSS"
+    - "NUnit|unit testing"
+    - "Agile|Scrum"
+    - "Postman|Swagger"
+    - "Azure"
 
-# Preferred job roles (broad to maximize matches)
-preferred_roles:
-  - Graduate Software Engineer
-  - Software Engineer (Entry-Level)
-  - Associate Software Developer
-  - Junior AI Engineer
-  - Junior Machine Learning Engineer
-  - Data Analyst (Entry-Level)
-  - Full Stack Developer (Fresher)
-
-# Experience level constraints
-experience:
-  level: "fresher"
-  years_max: 1
-
-# Job preferences
-preferences:
-  work_type:
-    - Remote
-    - Hybrid
-    - On-site
-  employment_type:
-    - Full-time
-    - Internship
-    - Trainee
-  locations:
-    - India
-    - Remote (Global)
-
-# Deal breakers (hard filters)
-deal_breakers:
-  - "Requires more than 2 years of experience"
-  - "Senior-only roles"
-  - "Requires active security clearance"
-  - "Unpaid internship"
-  - "Contract-only roles without conversion"
+# Title words that signal a role in the target lane (adds a bonus to the keyword score)
+target_title_keywords:
+  - ai
+  - genai
+  - generative
+  - llm
+  - machine learning
+  - ml
+  - python
+  - .net
+  - dotnet
+  - c#
+  - asp.net
+  - full stack
+  - fullstack
+  - backend
+  - software engineer
+  - software developer
+  - associate

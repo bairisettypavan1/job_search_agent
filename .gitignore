@@ -1,7 +1,7 @@
-# Byte-compiled / optimized / DLL files
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
+.pytest_cache/
 
 # Virtual environments
 env/
@@ -12,12 +12,12 @@ venv/
 .vscode/
 .idea/
 
-# Logs
+# Secrets - NEVER commit these
+.env
+*.local.yaml
+config.old*.yaml
+
+# Runtime data / outputs
+data/
+output/
 *.log
-crash.log
-
-# Sensitive files (uncomment if needed)
-# config.yaml
-
-# Output files (optional - you may want to track these)
-# jobs_found.csv
